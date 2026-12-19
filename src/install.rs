@@ -210,8 +210,25 @@ pub fn remove_installed_copy() {
 
     // Ping is only a one-second sleep here: it exists on every Windows, needs no
     // window, and gives this process time to exit before the folder is removed.
+    //
+    // The "if not exist" guard is not decoration: uninstall followed by an install a
+    // few seconds later would otherwise lose the newly installed files when this
+    // helper finally ran.
     let spawned = Command::new("cmd")
-        .args(["/C", "ping", "-n", "3", "127.0.0.1", ">nul", "&", "rmdir", "/s", "/q"])
+        .args([
+            "/C",
+            "ping",
+            "-n",
+            "3",
+            "127.0.0.1",
+            ">nul",
+            "&",
+            "if",
+            "not",
+            "exist",
+        ])
+        .arg(dir.join(EXE_NAME))
+        .args(["rmdir", "/s", "/q"])
         .arg(&dir)
         .creation_flags(CREATE_NO_WINDOW)
         .spawn();
